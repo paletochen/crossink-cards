@@ -365,7 +365,7 @@ bool OtaUpdater::isUpdateNewer() const {
   const char* latestStr = latestVersion.c_str();
   if (latestStr[0] == 'v' || latestStr[0] == 'V') ++latestStr;
 
-  const char* currentStr = CROSSINK_VERSION;
+  const char* currentStr = AppVersion::version();
   if (currentStr[0] == 'v' || currentStr[0] == 'V') ++currentStr;
 
   if (strcmp(latestStr, currentStr) == 0) {
@@ -373,11 +373,11 @@ bool OtaUpdater::isUpdateNewer() const {
   }
 
   const ParsedVersion parsedLatest = parseVersion(latestVersion.c_str());
-  const ParsedVersion parsedCurrent = parseVersion(CROSSINK_VERSION);
+  const ParsedVersion parsedCurrent = parseVersion(AppVersion::version());
 
   if (parsedLatest.valid && parsedCurrent.valid) {
-    const int comparison = compareVersions(latestVersion.c_str(), CROSSINK_VERSION);
-    LOG_DBG("OTA", "Version comparison latest=%s current=%s result=%d", latestVersion.c_str(), CROSSINK_VERSION,
+    const int comparison = compareVersions(latestVersion.c_str(), AppVersion::version());
+    LOG_DBG("OTA", "Version comparison latest=%s current=%s result=%d", latestVersion.c_str(), AppVersion::version(),
             comparison);
     // If parsed versions match numerically (e.g. same release numbers), it is not a newer update
     return comparison > 0;

@@ -24,6 +24,7 @@ class HttpDownloader {
     OK = 0,
     HTTP_ERROR,
     FILE_ERROR,
+    ABORTED,
     TIMED_OUT,
     INSUFFICIENT_SPACE,
   };
