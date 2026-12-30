@@ -60,10 +60,12 @@ void OtaUpdateActivity::onWifiSelectionComplete(const bool success) {
 
   const auto res = updater.checkForUpdate();
   if (res != OtaUpdater::OK) {
-    LOG_DBG("OTA", "Update check failed: %d", res);
+    LOG_ERR("OTA", "Update check failed: %d (%s)", res, updater.getLastErrorDetail().c_str());
+    dumpLogsToSdCard();
     {
       RenderLock lock(*this);
       failureMessage = failureMessageFor(res);
+      failureDetail = updater.getLastErrorDetail();
       state = FAILED;
     }
     requestUpdate(true);
@@ -111,6 +113,7 @@ void OtaUpdateActivity::onExit() {
   // here with wifi still active; silent-restart to free the LWIP/mbedTLS
   // fragmentation, same as the other wifi activities.
   if (WiFi.getMode() != WIFI_MODE_NULL) {
+    dumpLogsToSdCard();
     WiFi.disconnect(false);
     delay(30);
     silentRestart();
@@ -190,6 +193,10 @@ void OtaUpdateActivity::render(RenderLock&&) {
   } else if (state == FAILED) {
     UITheme::drawCenteredText(renderer, safe, UI_10_FONT_ID, top, I18n::getInstance().get(failureMessage), true,
                               EpdFontFamily::BOLD);
+    if (!failureDetail.empty()) {
+      UITheme::drawCenteredText(renderer, safe, UI_10_FONT_ID, top + height + metrics.verticalSpacing,
+                                failureDetail.c_str());
+    }
     const auto labels = mappedInput.mapLabels(mappedInput.withBackArrow(tr(STR_BACK)), "", "", "");
     GUI.drawButtonHints(renderer, labels.btn1, labels.btn2, labels.btn3, labels.btn4);
   } else if (state == FINISHED) {
@@ -228,10 +235,12 @@ void OtaUpdateActivity::runUpdateInstall() {
       this);
 
   if (res != OtaUpdater::OK) {
-    LOG_DBG("OTA", "Update failed: %d", res);
+    LOG_ERR("OTA", "Update install failed: %d (%s)", res, updater.getLastErrorDetail().c_str());
+    dumpLogsToSdCard();
     {
       RenderLock lock(*this);
       failureMessage = failureMessageFor(res);
+      failureDetail = updater.getLastErrorDetail();
       state = FAILED;
     }
     requestUpdate();
